@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Display refresh rate in the browser: what requestAnimationFrame can and cannot tell you</title>
+<meta name="description" content="How requestAnimationFrame timing relates to a display's refresh rate, one measured run, and why a page cannot read the panel's real refresh setting.">
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}code{background:#f2f2f2;padding:0 .25em}h1{line-height:1.2}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .6rem;text-align:left}</style>
+</head>
+<body>
+<p><a href="index.html">&larr; Mouse polling rate note</a></p>
+<h1>Display refresh rate in the browser: what requestAnimationFrame can and cannot tell you</h1>
+<p>A display redraws its image a fixed number of times per second. 60 Hz is a new image every 16.7 ms, 144 Hz every 6.9 ms, 240 Hz every 4.2 ms. A browser animation callback, <code>requestAnimationFrame</code>, is normally scheduled once per display refresh, so measuring the gap between callbacks looks like a way to read the refresh rate. It is a useful estimate, with limits worth knowing.</p>
+<h2>One measured run</h2>
+<p>I ran a short script in a desktop Chromium-based browser with the tab visible and in front. It recorded 241 callback timestamps and discarded the first 10 intervals as warm-up, leaving 230 intervals.</p>
+<table>
+<tr><th>Statistic</th><th>Value</th></tr>
+<tr><td>Median interval</td><td>4.20 ms</td></tr>
+<tr><td>Mean interval</td><td>4.31 ms</td></tr>
+<tr><td>Shortest interval</td><td>3.90 ms</td></tr>
+<tr><td>Longest interval</td><td>8.40 ms</td></tr>
+<tr><td>Implied rate from the median</td><td>about 238 Hz</td></tr>
+</table>
+<p>The median is consistent with a display running near 240 Hz. I did not check the operating system's refresh setting or the monitor's specification, so I am not claiming the panel is 240 Hz. The longest interval, 8.40 ms, is about two frames: one callback was probably delayed by a frame. That is one run on one machine, not a benchmark.</p>
+<h2>Why the gap is an estimate, not a reading</h2>
+<ul>
+<li><b>It reports the browser's schedule, not the panel.</b> The callback rate follows what the browser and operating system compositor agree on. If the system is set to 60 Hz on a 240 Hz monitor, the page sees 60 Hz.</li>
+<li><b>Variable refresh and power saving can change it.</b> Some systems lower the rate when idle or when running on battery, so the number can move during a test.</li>
+<li><b>Background tabs are throttled.</b> A hidden tab may receive far fewer callbacks, so a test must run in a visible, focused tab.</li>
+<li><b>Timer precision is limited.</b> Browsers round timestamps. A difference between 4.2 ms and 4.17 ms is below what the clock is meant to resolve.</li>
+<li><b>Load matters.</b> Heavy work on the page can delay callbacks and look like a lower refresh rate.</li>
+</ul>
+<h2>A sensible way to use it</h2>
+<ol>
+<li>Close other heavy tabs and keep the test tab visible.</li>
+<li>Look at the median and the spread, not a single reading.</li>
+<li>Compare with the refresh setting in the operating system's display settings, which is the setting that actually applies.</li>
+<li>If the two disagree, trust the system setting and treat the page result as a hint that something (a cable, a driver, a mode) may be limiting it.</li>
+</ol>
+<h2>What this does not measure</h2>
+<p>It does not measure response time, overshoot or motion blur. Those depend on how fast the pixels change, which a web page cannot observe. A high refresh rate and a fast panel are separate properties.</p>
+<h2>Free tool</h2>
+<p>A free in-browser <a href="https://onlinepcdoctor.com/monitor-refresh-rate-test/">monitor refresh rate test</a> and a <a href="https://onlinepcdoctor.com/browser-info-test/">browser info test</a> run in the browser and upload nothing. They report what the browser sees; they cannot read the panel itself.</p>
+<p><small>Disclosure: I work on Online PC Doctor. This note was written with AI assistance. The numbers above came from one real browser run; no physical display was measured.</small></p>
+</body>
+</html>
