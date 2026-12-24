@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mouse polling rate in the browser: what pointermove can and cannot tell you</title>
+<meta name="description" content="Why a browser cannot read a mouse's true polling rate directly, and how coalesced and raw pointer events change what you can measure.">
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}code{background:#f2f2f2;padding:0 .25em}h1{line-height:1.2}</style>
+</head>
+<body>
+<h1>Mouse polling rate in the browser: what pointermove can and cannot tell you</h1>
+<p>A mouse reports its position to the computer a fixed number of times per second. That number is its polling rate: 125 Hz is one report every 8 ms, 500 Hz every 2 ms, 1000 Hz every 1 ms. Web pages cannot read it directly. What they can do is count events, and that count is easy to misread.</p>
+<h2>Why a plain pointermove counter under-reports</h2>
+<p>Browsers usually deliver <code>pointermove</code> aligned to the display refresh, not once per mouse report. If the mouse reports at 1000 Hz and the screen refreshes at 60 Hz, several reports are merged into one event. A naive counter then shows something close to the refresh rate instead of the mouse rate.</p>
+<h2>Two APIs that help</h2>
+<p><code>PointerEvent.getCoalescedEvents()</code> returns the individual samples that were merged into one <code>pointermove</code>. <code>pointerrawupdate</code> fires closer to the input and is not tied to the frame. In the browser used for this note, <code>getCoalescedEvents</code>, <code>getPredictedEvents</code> and <code>onpointerrawupdate</code> all existed. Support differs between browsers, so check before relying on them.</p>
+<h2>The clock matters too</h2>
+<p>To tell 1 ms from 8 ms you need a timer finer than 1 ms. In the same browser, the smallest step of <code>performance.now()</code> across 2,000 consecutive calls was 0.1 ms. That is fine enough to separate 1000 Hz from 125 Hz, but not to say a mouse is exactly 1000 Hz rather than 900 Hz or 1100 Hz. Browsers deliberately limit timer precision, and the limit differs by browser and by whether the page is cross-origin isolated (here it was not).</p>
+<h2>What a measurement is, and is not</h2>
+<p>If you count coalesced samples per second while moving the mouse steadily, you get a useful estimate. It depends on how fast you move: a very slow movement may produce fewer reports because the sensor has nothing new to send. It is not a certified polling rate, and I did not test any physical mouse for this note.</p>
+<h2>Try it</h2>
+<p>A free in-browser polling-rate checker: <a href="https://onlinepcdoctor.com/mouse-polling-rate-checker/">mouse polling rate checker</a>. For input delay rather than report rate, see the <a href="https://onlinepcdoctor.com/click-delay-input-lag-test/">click delay and input lag test</a>.</p>
+<hr>
+<p><small>Disclosure: I work on Online PC Doctor. This note was written with AI assistance. API availability and timer resolution above were read from a real browser run.</small></p>
+</body>
+</html>
