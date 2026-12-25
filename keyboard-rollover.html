@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard rollover and ghosting: why some key combinations go missing</title>
+<meta name="description" content="Why pressing several keys together can make one of them disappear, what KeyboardEvent can and cannot tell a web page about it, and what a browser-based keyboard test can actually check.">
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}code{background:#f2f2f2;padding:0 .25em}h1{line-height:1.2}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .6rem;text-align:left}</style>
+</head>
+<body>
+<p><a href="index.html">&larr; Mouse polling rate note</a></p>
+<h1>Keyboard rollover and ghosting: why some key combinations go missing</h1>
+<p>Press three or four keys together on some keyboards and one of them simply does not register, even though each key works fine on its own. This is usually described as "ghosting" or a rollover limit, and it is a property of the keyboard's internal wiring, not something a web page decides.</p>
+<h2>Why it happens</h2>
+<p>Most keyboards do not wire every key to its own dedicated line. Instead they arrange keys in a grid and scan rows and columns to work out which keys are down. If three keys that share rows and columns in the wrong pattern are pressed at once, the scan can also see a fourth key that was never pressed (a "ghost" key), so the controller drops the ambiguous combination instead of reporting something wrong. Keyboards marketed as full N-key rollover, or as rollover-safe on common combinations, add diode wiring or a different scan method specifically to avoid this. Modifier keys such as Ctrl, Shift and Alt are frequently exempt because they are wired on their own lines.</p>
+<h2>What a browser can and cannot see</h2>
+<p>A web page only receives the key events the keyboard and operating system already decided to send. If the hardware drops a key before that point, no JavaScript on the page can recover it or tell you why it was dropped. What a page can do is show, clearly and in real time, which keys it did receive, so a missing key during a multi-key press becomes visible instead of just "felt".</p>
+<h2>One measured check</h2>
+<p>In the desktop Chromium-based browser used for this note, the following were available to a web page:</p>
+<table>
+<tr><th>Feature</th><th>Available</th></tr>
+<tr><td><code>KeyboardEvent.code</code> (physical key, layout-independent)</td><td>Yes</td></tr>
+<tr><td><code>KeyboardEvent.repeat</code> (distinguishes OS auto-repeat from a new press)</td><td>Yes</td></tr>
+<tr><td><code>KeyboardEvent.getModifierState()</code></td><td>Yes</td></tr>
+<tr><td><code>navigator.keyboard.getLayoutMap()</code> (Keyboard Lock / layout API)</td><td>Yes</td></tr>
+</table>
+<p><code>code</code> and <code>repeat</code> are what make a useful on-screen keyboard tester possible: <code>code</code> identifies the physical key regardless of language layout, and <code>repeat</code> lets a page separate "held down and auto-repeating" from "pressed again." Neither API can detect a rollover limit directly; they only report what already arrived at the page.</p>
+<h2>A practical way to check your own keyboard</h2>
+<ol>
+<li>Press single keys first and confirm each lights up individually.</li>
+<li>Hold the specific combination you actually use (a game's movement keys, for example) and watch whether all of them stay lit at once.</li>
+<li>If one drops out only in that combination and works alone, that points to a rollover/ghosting limit on that specific key group rather than a broken key.</li>
+<li>Repeat the same combination a few times; a limit tied to the key matrix will drop the same way each time, while a loose connection tends to be inconsistent.</li>
+</ol>
+<h2>What this does not tell you</h2>
+<p>It does not identify which exact pins or diodes are involved, and it cannot distinguish a rollover limit from a firmware bug without trying several different key combinations. A single dropped key under one specific three-key combination is common and often by design; the same key failing alone, every time, points to a different problem.</p>
+<h2>Try it</h2>
+<p>A free in-browser <a href="https://onlinepcdoctor.com/keyboard-test/">keyboard test</a> shows each detected key press on a visual keyboard, and a simple <a href="https://onlinepcdoctor.com/spacebar-counter/">spacebar counter</a> is useful for checking repeated single-key presses over a fixed time. Neither can read the keyboard's internal wiring; both only show what the browser received.</p>
+<h2>More notes</h2>
+<ul>
+<li><a href="refresh-rate.html">Display refresh rate in the browser: what requestAnimationFrame can and cannot tell you</a></li>
+<li><a href="screen-report.html">What a browser reports about your screen: one measured example</a></li>
+</ul>
+<p><small>Disclosure: I work on Online PC Doctor. This note was written with AI assistance. The feature-availability table above came from a real browser run; no physical keyboard was tested for rollover behavior.</small></p>
+</body>
+</html>
