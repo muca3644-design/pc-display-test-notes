@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a browser reports about your screen: one measured example</title>
+<meta name="description" content="A browser can report screen size, pixel ratio, color depth and gamut. Here is one measured example and what those numbers do and do not tell you.">
+</head>
+<body style="font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.6">
+<h1>What a browser reports about your screen: one measured example</h1>
+<p>A web page can read a handful of values about the display it is shown on. They are useful, but they describe what the browser exposes, not the panel itself.</p>
+<h2>A measured example</h2>
+<p>These values were read with JavaScript in one desktop Chrome session on 25 December 2026. They describe that one window and display only.</p>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Property</th><th>Value reported</th></tr>
+<tr><td>screen.width x screen.height</td><td>1920 x 1080</td></tr>
+<tr><td>screen.availWidth x availHeight</td><td>1920 x 1032</td></tr>
+<tr><td>window.innerWidth x innerHeight</td><td>1920 x 855</td></tr>
+<tr><td>devicePixelRatio</td><td>1</td></tr>
+<tr><td>screen.colorDepth / pixelDepth</td><td>30 / 30</td></tr>
+<tr><td>color-gamut: p3 / srgb</td><td>true / true</td></tr>
+<tr><td>dynamic-range: high</td><td>true</td></tr>
+<tr><td>pointer: fine, hover: hover</td><td>true, true</td></tr>
+</table>
+<h2>How to read it</h2>
+<ul>
+<li><b>Size and pixel ratio.</b> A pixel ratio of 1 means one CSS pixel maps to one device pixel. On a scaled display the ratio is higher and the size the browser reports is smaller than the panel's native resolution.</li>
+<li><b>Color depth.</b> A value of 30 means the browser reports 10 bits per channel. That describes what the browser and system expose, not whether the panel itself shows all of those levels.</li>
+<li><b>Gamut and dynamic range.</b> The media queries report whether the system says it can show a wider gamut or high dynamic range. They do not measure brightness, contrast or accuracy.</li>
+</ul>
+<h2>What this cannot tell you</h2>
+<p>A browser cannot read the panel type, refresh setting, brightness, calibration, or any defect such as a dead pixel. Those need a visual check, and for brightness or color accuracy a hardware meter.</p>
+<h2>Free tools</h2>
+<p>The free <a href="https://onlinepcdoctor.com/browser-info-test">browser info test</a> shows what your own browser reports, and the <a href="https://onlinepcdoctor.com/pixel-grid-test">pixel grid test</a> helps you look for irregular spots on your screen. Both run in the browser and upload nothing.</p>
+<p><small>Disclosure: I work on Online PC Doctor. This note was written with AI assistance. Values above were measured once in the session described, not in a lab.</small></p>
+<p><a href="index.html">Back to the notes</a></p>
+</body>
+</html>
