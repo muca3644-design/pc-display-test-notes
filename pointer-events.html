@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What the Pointer Events API can and cannot tell a browser about your mouse</title>
+<meta name="description" content="What navigator and PointerEvent genuinely expose about a mouse (movement, pointer type, pressure) and what they cannot: DPI, polling rate, and physical sensor specs.">
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#1a1a1a}code{background:#f2f2f2;padding:0 .25em}h1{line-height:1.2}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25rem .6rem;text-align:left}</style>
+</head>
+<body>
+<p><a href="index.html">&larr; Mouse polling rate note</a></p>
+<h1>What the Pointer Events API can and cannot tell a browser about your mouse</h1>
+<p>People sometimes assume a web page can read a mouse's DPI, its USB polling rate, or its exact sensor model, because browser-based mouse testers exist and look detailed. In reality the Pointer Events API (and the older MouseEvent it extends) is deliberately narrow: it reports input signals the operating system already decided to hand to the page, and nothing about the physical hardware behind them.</p>
+<h2>What the API actually exposes</h2>
+<p>A <code>pointermove</code> event carries a position (<code>clientX</code>/<code>clientY</code>), a frame-to-frame delta (<code>movementX</code>/<code>movementY</code>), a <code>pointerType</code> string ("mouse", "pen" or "touch"), and fields meant for pressure-sensitive input: <code>pressure</code>, <code>tangentialPressure</code>, <code>tiltX</code>/<code>tiltY</code>, and <code>twist</code>. For an ordinary mouse, the pressure/tilt/twist fields are always zero; they only carry real values from a graphics tablet or stylus that reports them.</p>
+<h2>One measured check</h2>
+<p>In the desktop Chromium-based browser used for this note, the following were checked directly against the live API, not assumed:</p>
+<table>
+<tr><th>Feature</th><th>Available</th></tr>
+<tr><td><code>window.PointerEvent</code></td><td>Yes</td></tr>
+<tr><td><code>PointerEvent.prototype.getCoalescedEvents()</code> (sub-frame movement samples)</td><td>Yes</td></tr>
+<tr><td><code>PointerEvent.prototype.getPredictedEvents()</code> (browser-predicted next position)</td><td>Yes</td></tr>
+<tr><td>Any property exposing DPI/CPI or sensor resolution</td><td>No &mdash; does not exist on the interface</td></tr>
+<tr><td>Any property exposing USB polling rate (Hz)</td><td>No &mdash; does not exist on the interface</td></tr>
+</table>
+<p>A real <code>pointermove</code> listener was then attached and the mouse was actually moved between two on-screen points in this session. The event fired with <code>pointerType: "mouse"</code>, <code>pressure: 0</code> (expected, since an ordinary mouse reports no pressure), and a <code>movementX</code>/<code>movementY</code> pair that correctly matched the on-screen distance moved. That confirms the position and movement-delta reporting is genuine and live, not a placeholder &mdash; and that nothing else about the physical mouse leaks through alongside it.</p>
+<h2>Why DPI and polling rate stay invisible</h2>
+<p>DPI (dots per inch, how far the cursor moves per inch of physical mouse travel) and polling rate (how many times per second the mouse reports its position to the computer) are properties of the mouse's firmware and USB descriptor, handled by the operating system's HID driver below the browser. The browser only receives already-processed position updates; it has no channel to ask the device itself "what is your configured DPI" or "how often do you poll." Any web page that claims to measure DPI directly is either estimating it indirectly from cursor-to-pixel movement ratios (which also depends on OS mouse-acceleration settings) or not measuring it at all.</p>
+<h2>What <code>getCoalescedEvents</code> is actually for</h2>
+<p>When a mouse reports movement faster than the browser repaints the page, several raw samples can arrive between two animation frames. <code>getCoalescedEvents()</code> lets a page see those intermediate samples instead of only the last one &mdash; useful for smoother drawing apps &mdash; but it still reports positions the OS already delivered; it does not reveal the mouse's native polling rate as a number.</p>
+<h2>What this does not tell you</h2>
+<p>This is a one-time API-availability and movement-delta check in one browser and one session, not a benchmark of mouse hardware, not a DPI reading, and not a polling-rate measurement. Results can differ by browser, operating system, and the mouse driver in use.</p>
+<h2>Try it</h2>
+<p>A free in-browser <a href="https://onlinepcdoctor.com/mouse-test/">mouse test</a> shows live button, scroll and movement events as the browser receives them, and the <a href="https://onlinepcdoctor.com/cps-click-speed-test/">CPS click speed test</a> measures how many clicks per second you can actually produce, timed in the browser. Neither can read DPI, polling rate, or sensor specs; both only show what the browser genuinely receives.</p>
+<h2>More notes</h2>
+<ul>
+<li><a href="keyboard-rollover.html">Keyboard rollover and ghosting: why some key combinations go missing</a></li>
+<li><a href="refresh-rate.html">Display refresh rate in the browser: what requestAnimationFrame can and cannot tell you</a></li>
+<li><a href="screen-report.html">What a browser reports about your screen: one measured example</a></li>
+</ul>
+<p><small>Disclosure: I work on Online PC Doctor. This note was written with AI assistance. The feature-availability table and the movement-delta check above came from a real browser run in this session; no mouse DPI or polling rate was measured, because the browser cannot read either.</small></p>
+</body>
+</html>
